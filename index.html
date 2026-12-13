@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d4b57"><title>Library Manager</title>
+<style>
+:root{--ink:#1d4b57;--bg:#eef3f4;--line:#d9e3e6;--mute:#66767c;--red:#c0392b;--grn:#1e8449;--amb:#b9770e}
+*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:var(--bg);color:#17262b;padding-bottom:90px}
+header{background:var(--ink);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 16px}
+.hd{display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:19px;cursor:pointer}header small{opacity:.7;font-size:12px}
+.gear{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stats div{background:rgba(255,255,255,.13);border-radius:10px;padding:9px 10px;font-size:11px}
+.stats b{display:block;font-size:18px;margin-top:2px}
+.tb{background:#fff3cd;color:#6b5200;font-size:13px;text-align:center;padding:7px;display:none}
+.wrap{padding:12px;max-width:560px;margin:auto}
+.seg{display:flex;gap:6px;margin-bottom:10px}
+.seg button{flex:1;padding:10px;border:1px solid var(--line);background:#fff;border-radius:10px;font-weight:600;font-size:14px;color:var(--ink)}
+.seg button.on{background:var(--ink);color:#fff}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff;margin-bottom:10px}
+button{font-size:15px;border:0;border-radius:10px;padding:12px 14px;font-weight:600;cursor:pointer}
+.pri{background:var(--ink);color:#fff;width:100%}.ghost{background:#e3ecee;color:var(--ink)}
+.it{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.it .n{font-weight:600}.it .p{font-size:13px;color:var(--mute);margin-top:2px}
+.tag{font-size:12px;font-weight:700;padding:4px 9px;border-radius:12px}
+.red{background:#fadbd8;color:var(--red)}.amb{background:#fdebd0;color:var(--amb)}.grn{background:#d5f0df;color:var(--grn)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.seat{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-align:center}
+.seat b{display:block;font-size:14px;padding:5px 0 3px}
+.seat div{font-size:10px;padding:7px 0;color:#7a898e;background:#e4eaec;border-top:1px solid var(--line)}
+.seat div{font-weight:700;font-size:11px}.seat div.g{background:#1b7a43;color:#fff}.seat div.a{background:#d68910;color:#fff}.seat div.r{background:#c0392b;color:#fff}
+.fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);background:var(--ink);color:#fff;border-radius:28px;padding:15px 22px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:9}.sheet.on{display:flex}
+.sheet>div{background:#fff;width:100%;max-width:560px;margin:auto auto 0;border-radius:18px 18px 0 0;padding:18px;max-height:92vh;overflow:auto}
+.sheet h2{font-size:17px;margin-bottom:10px}.sheet label{font-size:12px;color:var(--mute);display:block;margin:2px 0 4px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.tx{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.empty{text-align:center;color:var(--mute);padding:30px 10px;line-height:1.6}
+.lock{position:fixed;inset:0;background:var(--ink);color:#fff;z-index:99;display:none;flex-direction:column;justify-content:center;padding:24px;text-align:center}.lock.on{display:flex}
+.lock h2{font-size:22px;margin-bottom:8px}.lock p{opacity:.85;line-height:1.5;margin-bottom:14px}
+.did{font-size:26px;letter-spacing:3px;font-weight:700;background:rgba(255,255,255,.14);border-radius:10px;padding:10px;margin-bottom:14px}
+.lock input{text-align:center;font-size:20px;letter-spacing:4px}.lock .wa{background:#25d366;color:#fff;width:100%;margin-top:10px}
+</style></head><body>
+<div class="lock" id="lock"><h2>Trial ended</h2><p>Your data is safe. Get an activation code from Sharmaji to keep using the app.</p>
+<div style="font-size:13px;opacity:.7;margin-bottom:6px">Your Device ID</div><div class="did" id="did"></div>
+<input id="code" placeholder="6-digit code" inputmode="numeric" maxlength="6">
+<button class="pri" style="background:#fff;color:var(--ink)" onclick="activate()">Activate app</button>
+<button class="wa" onclick="askCode()">Request code on WhatsApp</button></div>
+<div class="tb" id="tb"></div>
+<header><div class="hd"><div><small>Library Manager</small><h1 id="nm"></h1></div><button class="gear" onclick="openSet()">⚙ Settings</button></div>
+<div class="stats"><div>Members<b id="s1">0</b></div><div>Overdue<b id="s2">0</b></div><div>Collected this month<b id="s3">₹0</b></div></div></header>
+<div class="wrap">
+<div class="seg"><button id="t1" class="on" onclick="setTab('mem')">Members</button><button id="t2" onclick="setTab('seat')">Seats</button></div>
+<div id="memv"><input id="q" placeholder="Search by name or seat" oninput="render()">
+<div class="seg"><button id="f1" class="on" onclick="setF('all')">All</button><button id="f2" onclick="setF('due')">Due / Due soon</button></div>
+<div id="list"></div></div>
+<div id="seatv" style="display:none"><div class="grid" id="grid"></div>
+<p style="font-size:12px;color:var(--mute);margin-top:10px">M = Morning, E = Evening. Green = fee paid, orange = due soon, red = overdue, grey = empty. Tap an empty slot to add a member.</p></div>
+</div>
+<button class="fab" onclick="openAdd()">+ New member</button>
+
+<div class="sheet" id="sForm"><div><h2 id="fT">New member</h2>
+<input id="fn" placeholder="Name"><input id="fp" placeholder="Phone (for WhatsApp)" inputmode="numeric" maxlength="10">
+<div class="row"><div><label>Seat number</label><input id="fs" type="number" min="1"></div><div><label>Shift</label><select id="fh"><option value="s">Morning</option><option value="e">Evening</option><option value="f">Full day</option></select></div></div>
+<label>Monthly fee (₹)</label><input id="ff" type="number" inputmode="decimal">
+<label>Next fee due date</label><input id="fd" type="date">
+<label id="pl" style="display:flex;gap:8px;align-items:center;font-size:14px;color:#17262b;margin-bottom:12px"><input id="fpaid" type="checkbox" style="width:auto;margin:0"> Fee received now (next due date moves 1 month ahead)</label>
+<div class="row"><button class="ghost" onclick="closeS()">Cancel</button><button class="pri" onclick="saveM()">Save</button></div></div></div>
+
+<div class="sheet" id="sMem"><div><h2 id="mN"></h2><div id="mI" style="color:var(--mute);font-size:14px;line-height:1.6;margin-bottom:12px"></div>
+<button class="pri" onclick="paid()">✓ Fee received (+1 month)</button>
+<div class="row" style="margin-top:8px"><button class="ghost" onclick="remind()">WhatsApp reminder</button><button class="ghost" onclick="editM()">Edit</button></div>
+<button class="ghost" style="width:100%;margin-top:8px;color:var(--red)" onclick="delM()">Remove member</button>
+<div id="mH" style="margin-top:14px"></div><button class="ghost" style="width:100%;margin-top:12px" onclick="closeS()">Close</button></div></div>
+
+<div class="sheet" id="sSet"><div><h2>Settings</h2><label>Total seats</label><input id="ns" type="number" min="1" max="300">
+<button class="pri" onclick="saveSet()">Save</button><button class="ghost" style="width:100%;margin-top:8px" onclick="backup()">Download backup</button>
+<button class="ghost" style="width:100%;margin-top:8px" onclick="closeS()">Close</button></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+let D={name:"My Library",seats:30,mem:[]},cur=null,tab="mem",flt="all",editing=null;
+try{const s=localStorage.getItem("lib_v1");if(s)D=Object.assign(D,JSON.parse(s))}catch(e){}
+function save(){try{localStorage.setItem("lib_v1",JSON.stringify(D))}catch(e){alert("Could not save. Please check browser storage.")}}
+const iso=x=>{const d=new Date(x);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const today=()=>iso(new Date());
+function addM(s){const d=new Date(s+"T00:00:00"),day=d.getDate();d.setMonth(d.getMonth()+1);if(d.getDate()<day)d.setDate(0);return iso(d)}
+const dd=s=>Math.round((new Date(s+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5);
+const fmt=s=>new Date(s+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+const inr=n=>"₹"+Number(n).toLocaleString("en-IN");
+const SH={s:"Morning",e:"Evening",f:"Full day"};
+function st(m){const d=dd(m.till);return d<0?{c:"red",t:(-d)+" days late"}:d===0?{c:"amb",t:"Due today"}:d<=3?{c:"amb",t:d+" days left"}:{c:"grn",t:"Paid till "+fmt(m.till)}}
+const overlap=(a,b)=>a.seat==b.seat&&(a.sh==b.sh||a.sh=="f"||b.sh=="f");
+function setTab(t){tab=t;$("t1").classList.toggle("on",t=="mem");$("t2").classList.toggle("on",t=="seat");$("memv").style.display=t=="mem"?"block":"none";$("seatv").style.display=t=="seat"?"block":"none";render()}
+function setF(f){flt=f;$("f1").classList.toggle("on",f=="all");$("f2").classList.toggle("on",f=="due");render()}
+function render(){
+  $("nm").textContent=D.name;$("s1").textContent=D.mem.length;
+  $("s2").textContent=D.mem.filter(m=>dd(m.till)<0).length;
+  const ym=today().slice(0,7);$("s3").textContent=inr(D.mem.reduce((s,m)=>s+(m.pay||[]).filter(p=>p.d.slice(0,7)==ym).reduce((a,p)=>a+p.a,0),0));
+  if(tab=="mem"){const q=$("q").value.toLowerCase().trim();
+    let L=D.mem.filter(m=>!q||m.name.toLowerCase().includes(q)||String(m.seat)==q);
+    if(flt=="due")L=L.filter(m=>dd(m.till)<=3);
+    L.sort((a,b)=>a.till<b.till?-1:1);
+    $("list").innerHTML=L.length?L.map(m=>{const s=st(m);return `<div class="it" onclick="openMem('${m.id}')"><div><div class="n">${esc(m.name)}</div><div class="p">Seat ${m.seat} · ${SH[m.sh]} · ${inr(m.fee)}</div></div><span class="tag ${s.c}">${s.t}</span></div>`}).join(""):`<div class="empty">${D.mem.length?"No members found.":"No members yet.<br>Tap the + New member button below to start."}</div>`}
+  else{let h="";for(let n=1;n<=D.seats;n++){h+=`<div class="seat"><b>${n}</b>`+["s","e"].map(k=>{const m=D.mem.find(x=>x.seat==n&&(x.sh==k||x.sh=="f"));const c=m?({red:"r",amb:"a",grn:"g"})[st(m).c]:"";return `<div class="${c}" onclick="${m?`openMem('${m.id}')`:`openAdd(${n},'${k}')`}">${k=="s"?"M":"E"}</div>`}).join("")+`</div>`}$("grid").innerHTML=h}
+}
+function closeS(){document.querySelectorAll(".sheet").forEach(s=>s.classList.remove("on"));cur=null}
+function openAdd(seat,sh){editing=null;$("fT").textContent="New member";["fn","fp","ff"].forEach(i=>$(i).value="");$("fs").value=seat||"";$("fh").value=sh||"s";$("fd").value=today();$("fpaid").checked=false;$("pl").style.display="flex";$("sForm").classList.add("on")}
+function editM(){const m=cur;editing=m.id;$("fT").textContent="Edit member";$("fn").value=m.name;$("fp").value=m.phone||"";$("fs").value=m.seat;$("fh").value=m.sh;$("ff").value=m.fee;$("fd").value=m.till;$("pl").style.display="none";$("sMem").classList.remove("on");$("sForm").classList.add("on")}
+function saveM(){const o={name:$("fn").value.trim(),phone:$("fp").value.replace(/\D/g,""),seat:+$("fs").value,sh:$("fh").value,fee:+$("ff").value,till:$("fd").value||today()};
+  if(!o.name){alert("Enter a name");return}if(!(o.seat>=1)||o.seat>D.seats){alert("Seat must be between 1 and "+D.seats);return}if(!(o.fee>0)){alert("Enter a valid fee");return}
+  const c=D.mem.find(x=>x.id!==editing&&overlap(x,o));if(c){alert("Seat "+o.seat+" is already taken by "+c.name+" in that shift");return}
+  if(editing){Object.assign(D.mem.find(x=>x.id===editing),o)}
+  else{o.id="m"+Date.now();o.pay=[];o.joined=today();if($("fpaid").checked){o.pay.push({d:today(),a:o.fee});o.till=addM(today())}D.mem.push(o)}
+  save();closeS();render()}
+function openMem(id){cur=D.mem.find(m=>m.id===id);drawMem();$("sMem").classList.add("on")}
+function drawMem(){const m=cur,s=st(m);$("mN").textContent=m.name;
+  $("mI").innerHTML=`${m.phone?"📞 "+esc(m.phone)+"<br>":""}Seat ${m.seat} · ${SH[m.sh]} · ${inr(m.fee)}/month<br>Fee status: <span class="tag ${s.c}">${s.t}</span> (next due ${fmt(m.till)})`;
+  const P=(m.pay||[]).slice().reverse().slice(0,6);$("mH").innerHTML=P.length?"<b style='font-size:14px'>Recent payments</b>"+P.map(p=>`<div class="tx"><span>${fmt(p.d)}</span><b>${inr(p.a)}</b></div>`).join(""):""}
+function paid(){const m=cur,n=addM(dd(m.till)<0?today():m.till);if(!confirm("Fee of "+inr(m.fee)+" received? Next due date: "+fmt(n)))return;
+  m.pay=m.pay||[];m.pay.push({d:today(),a:m.fee});m.till=n;save();drawMem();render()}
+function delM(){if(confirm("Remove "+cur.name+"? Their payment history will also be deleted.")){D.mem=D.mem.filter(m=>m.id!==cur.id);save();closeS();render()}}
+function remind(){const m=cur,d=dd(m.till);
+  const t=`Hello ${m.name}, this is a reminder from ${D.name}. Your monthly fee of ${inr(m.fee)} ${d<0?"was due on ":"is due on "}${fmt(m.till)}. Please pay at your earliest convenience. Thank you!`;
+  const p=m.phone?(m.phone.length==10?"91"+m.phone:m.phone):"";window.open("https://wa.me/"+p+"?text="+encodeURIComponent(t),"_blank")}
+$("nm").onclick=()=>{const n=prompt("Library name:",D.name);if(n&&n.trim()){D.name=n.trim();save();render()}};
+function openSet(){$("ns").value=D.seats;$("sSet").classList.add("on")}
+function saveSet(){const n=+$("ns").value;if(!(n>=1&&n<=300)){alert("Enter a number between 1 and 300");return}D.seats=n;save();closeS();render()}
+function backup(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:"application/json"}));a.download="library-backup.json";a.click()}
+render();
+/* ===== TRIAL + ACTIVATION ===== */
+const TRIAL_DAYS=7;
+const SECRET="sharmaji ki badmasi";
+const CONTACT="91XXXXXXXXXX";
+function mkCode(id){let h=7;const t=id+SECRET;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))%1000003;return String(h%1000000).padStart(6,"0")}
+let L={};try{L=JSON.parse(localStorage.getItem("lib_lic")||"{}")}catch(e){}
+if(!L.id){L={id:Math.random().toString(36).slice(2,8).toUpperCase(),start:Date.now(),on:false};try{localStorage.setItem("lib_lic",JSON.stringify(L))}catch(e){}}
+function checkLic(){
+  if(L.on&&L.code===mkCode(L.id)){$("lock").classList.remove("on");$("tb").style.display="none";return}
+  const left=TRIAL_DAYS-Math.floor((Date.now()-L.start)/864e5);
+  if(left>0){$("tb").style.display="block";$("tb").textContent="Free trial: "+left+" days left";$("lock").classList.remove("on")}
+  else{$("did").textContent=L.id;$("lock").classList.add("on");$("tb").style.display="none"}}
+function activate(){const c=$("code").value.trim();if(c===mkCode(L.id)){L.on=true;L.code=c;localStorage.setItem("lib_lic",JSON.stringify(L));checkLic();alert("Activated. Thank you!")}else alert("Incorrect code. Please check and try again.")}
+function askCode(){window.open("https://wa.me/"+CONTACT+"?text="+encodeURIComponent("Hello Sharmaji, I need an activation code for the Library Manager app. My Device ID: "+L.id),"_blank")}
+checkLic();
+</script></body></html>
